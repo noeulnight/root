@@ -20,8 +20,6 @@ RUN CGO_ENABLED=0 GOOS=linux go build -o /out/server ./cmd/server
 
 FROM alpine:3.22 AS runner
 
-RUN apk upgrade --no-cache
-
 WORKDIR /app
 
 COPY --from=backend-builder /out/server /app/server

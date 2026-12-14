@@ -15,13 +15,15 @@ import (
 )
 
 type Server struct {
-	cfg    config.Config
-	client *http.Client
-	static http.Handler
+	cfg         config.Config
+	client      *http.Client
+	static      http.Handler
+	githubCache githubContributionsCache
 }
 
 func New(cfg config.Config) (http.Handler, error) {
-	if cfg.WakapiTarget == nil || cfg.SpotifyTarget == nil || cfg.GhostTarget == nil {
+	if cfg.WakapiTarget == nil || cfg.SpotifyTarget == nil || cfg.GhostTarget == nil ||
+		cfg.GitHubTarget == nil || cfg.TokscaleTarget == nil {
 		return nil, errors.New("upstream targets must be configured")
 	}
 
@@ -40,7 +42,11 @@ func New(cfg config.Config) (http.Handler, error) {
 	mux.HandleFunc("GET /api/health", s.health)
 	mux.HandleFunc("GET /api/wakapi/all-time", s.wakapiAllTime)
 	mux.HandleFunc("GET /api/spotify/top/songs", s.spotifyTopSongs)
-	mux.HandleFunc("GET /api/ghost", s.ghostLatestPost)
+	mux.HandleFunc("GET /api/spotify/currently-playing", s.spotifyCurrentlyPlaying)
+	mux.HandleFunc("GET /api/ghost", s.ghostPosts)
+	mux.HandleFunc("GET /api/github/contributions", s.githubContributions)
+	mux.HandleFunc("GET /api/tokscale/usage", s.tokscaleUsage)
+	mux.HandleFunc("GET /api/tokscale/details", s.tokscaleDetails)
 	mux.HandleFunc("/", s.frontend)
 
 	return mux, nil
@@ -63,6 +69,24 @@ func (s *Server) wakapiAllTime(w http.ResponseWriter, r *http.Request) {
 	s.proxy(w, r, upstream)
 }
 
+func (s *Server) tokscaleUsage(w http.ResponseWriter, r *http.Request) {
+	query := url.Values{"period": {"all"}, "sortBy": {"tokens"}}
+	upstream := upstreamURL(s.cfg.TokscaleTarget, "/api/leaderboard/user/limtaehyun", query)
+	s.proxy(w, r, upstream)
+}
+
+func (s *Server) tokscaleDetails(w http.ResponseWriter, r *http.Request) {
+	period := r.URL.Query().Get("period")
+	switch period {
+	case "week", "month", "all":
+	default:
+		period = "week"
+	}
+	query := url.Values{"period": {period}}
+	upstream := upstreamURL(s.cfg.TokscaleTarget, "/api/users/limtaehyun", query)
+	s.proxy(w, r, upstream)
+}
+
 func (s *Server) spotifyTopSongs(w http.ResponseWriter, r *http.Request) {
 	query := r.URL.Query()
 	query.Set("token", s.cfg.SpotifyPublicToken)
@@ -70,15 +94,27 @@ func (s *Server) spotifyTopSongs(w http.ResponseWriter, r *http.Request) {
 	s.proxy(w, r, upstream)
 }
 
-func (s *Server) ghostLatestPost(w http.ResponseWriter, r *http.Request) {
+func (s *Server) spotifyCurrentlyPlaying(w http.ResponseWriter, r *http.Request) {
+	query := url.Values{"token": {s.cfg.SpotifyPublicToken}}
+	upstream := upstreamURL(s.cfg.SpotifyTarget, "/api/spotify/currently-playing", query)
+	w.Header().Set("Cache-Control", "no-store")
+	s.proxy(w, r, upstream)
+}
+
+func (s *Server) ghostPosts(w http.ResponseWriter, r *http.Request) {
 	if s.cfg.GhostContentAPIKey == "" {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "GHOST_CONTENT_API_KEY is not configured"})
 		return
 	}
 
+	limit := "1"
+	if r.URL.Query().Get("limit") == "3" {
+		limit = "3"
+	}
+
 	query := url.Values{}
 	query.Set("key", s.cfg.GhostContentAPIKey)
-	query.Set("limit", "1")
+	query.Set("limit", limit)
 
 	upstream := upstreamURL(s.cfg.GhostTarget, "/ghost/api/content/posts/", query)
 	s.proxy(w, r, upstream)

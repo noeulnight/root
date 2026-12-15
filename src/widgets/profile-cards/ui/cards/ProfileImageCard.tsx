@@ -3,6 +3,7 @@ import { X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import React, { useEffect, useState } from "react";
 import { cardHoverTransition, cardItemVariants } from "@/shared/ui/profile-card";
+import profileImage from "../../assets/profile.webp";
 
 type ProfileImageCardProps = {
   order: number;
@@ -98,8 +99,11 @@ export function ProfileImageCard({ order }: ProfileImageCardProps) {
         <Card className="h-full gap-0 overflow-hidden py-0 transition-shadow duration-200 hover:shadow-md">
           <div className="relative h-full w-full overflow-hidden">
             <img
-              src="/profile.jpg"
+              src={profileImage}
               alt="Limtaehyun profile photo"
+              width={768}
+              height={768}
+              fetchPriority="high"
               className="h-full w-full origin-[50%_20%] scale-[1.4] object-cover transition-transform duration-500 group-hover:scale-[1.5]"
             />
             <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-linear-to-t from-black/80 via-black/40 to-transparent px-4 pt-10 pb-4">
@@ -143,8 +147,10 @@ export function ProfileImageCard({ order }: ProfileImageCardProps) {
               <div className="grid max-h-[85vh] overflow-y-auto p-8">
                 <div className="flex items-center gap-4 mb-5 border-b border-border pb-5">
                   <img
-                    src="/profile.jpg"
+                    src={profileImage}
                     alt="Limtaehyun profile"
+                    width={768}
+                    height={768}
                     className="h-24 w-24 object-contain rounded-lg"
                   />
                   <div>

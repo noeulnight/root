@@ -154,18 +154,19 @@ func (s *Server) frontend(w http.ResponseWriter, r *http.Request) {
 	}
 
 	requested := path.Clean(r.URL.Path)
-	if requested == "/" {
-		s.static.ServeHTTP(w, r)
-		return
-	}
-
 	filePath := path.Join(s.cfg.StaticDir, requested)
-	if _, err := os.Stat(filePath); err == nil {
-		s.static.ServeHTTP(w, r)
+	info, err := os.Stat(filePath)
+	if err != nil {
+		w.Header().Set("Cache-Control", "no-cache")
+		http.ServeFile(w, r, path.Join(s.cfg.StaticDir, "index.html"))
 		return
 	}
 
-	http.ServeFile(w, r, path.Join(s.cfg.StaticDir, "index.html"))
+	extension := strings.ToLower(path.Ext(requested))
+	if info.IsDir() || extension == ".html" || extension == ".htm" {
+		w.Header().Set("Cache-Control", "no-cache")
+	}
+	s.static.ServeHTTP(w, r)
 }
 
 func upstreamURL(base *url.URL, upstreamPath string, query url.Values) *url.URL {

@@ -5,11 +5,88 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"os"
+	"path/filepath"
+	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/noeulnight/root/backend/internal/config"
 )
+
+func TestFrontendCacheControl(t *testing.T) {
+	dir := t.TempDir()
+	index := "<!doctype html><title>Portfolio</title>"
+	for name, body := range map[string]string{
+		"index.html": index,
+		"about.html": index,
+		"bundle.js":  "console.log('portfolio')",
+	} {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(body), 0644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	frontend := &Server{
+		cfg:    config.Config{StaticDir: dir},
+		static: http.FileServer(http.Dir(dir)),
+	}
+
+	for _, test := range []struct {
+		path         string
+		cacheControl string
+	}{
+		{path: "/", cacheControl: "no-cache"},
+		{path: "/projects/home-server", cacheControl: "no-cache"},
+		{path: "/about.html", cacheControl: "no-cache"},
+		{path: "/bundle.js"},
+	} {
+		t.Run(test.path, func(t *testing.T) {
+			response := httptest.NewRecorder()
+			frontend.frontend(response, httptest.NewRequest(http.MethodGet, test.path, nil))
+			if response.Code != http.StatusOK {
+				t.Fatalf("status = %d, want 200", response.Code)
+			}
+			if got := response.Header().Get("Cache-Control"); got != test.cacheControl {
+				t.Errorf("Cache-Control = %q, want %q", got, test.cacheControl)
+			}
+		})
+	}
+
+	const route = "/projects/home-server"
+	initial := httptest.NewRecorder()
+	frontend.frontend(initial, httptest.NewRequest(http.MethodGet, route, nil))
+	lastModified := initial.Header().Get("Last-Modified")
+	modifiedAt, err := http.ParseTime(lastModified)
+	if err != nil {
+		t.Fatalf("invalid Last-Modified header %q: %v", lastModified, err)
+	}
+
+	request := httptest.NewRequest(http.MethodGet, route, nil)
+	request.Header.Set("If-Modified-Since", lastModified)
+	unchanged := httptest.NewRecorder()
+	frontend.frontend(unchanged, request)
+	if unchanged.Code != http.StatusNotModified || unchanged.Body.Len() != 0 {
+		t.Fatalf("unchanged HTML = %d %q, want 304 with an empty body", unchanged.Code, unchanged.Body)
+	}
+	if got := unchanged.Header().Get("Cache-Control"); got != "no-cache" {
+		t.Errorf("304 Cache-Control = %q, want no-cache", got)
+	}
+
+	indexPath := filepath.Join(dir, "index.html")
+	if err := os.WriteFile(indexPath, []byte("<!doctype html><title>Updated</title>"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	newer := modifiedAt.Add(time.Second)
+	if err := os.Chtimes(indexPath, newer, newer); err != nil {
+		t.Fatal(err)
+	}
+	updated := httptest.NewRecorder()
+	frontend.frontend(updated, request)
+	if updated.Code != http.StatusOK || !strings.Contains(updated.Body.String(), "<title>Updated</title>") {
+		t.Fatalf("updated HTML = %d %q, want 200 with the updated body", updated.Code, updated.Body)
+	}
+}
 
 func TestSpotifyTopSongsUsesConfiguredPublicToken(t *testing.T) {
 	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

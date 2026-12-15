@@ -24,7 +24,7 @@ export function ProfileCardsSection() {
   ];
 
   return (
-    <div className="profile-card-grid grid auto-rows-auto grid-flow-row-dense grid-cols-4 gap-2 sm:grid-cols-12">
+    <div className="profile-card-grid grid auto-rows-auto grid-flow-row-dense grid-cols-2 gap-2 min-[20rem]:grid-cols-4 sm:grid-cols-12">
       {cards.map((Card, index) => (
         <Card key={index} order={index} />
       ))}

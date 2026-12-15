@@ -4,8 +4,7 @@ import { eachDayOfInterval, format, isValid, parseISO, subYears } from "date-fns
 import { ExternalLink, X } from "lucide-react";
 import { motion } from "motion/react";
 import { Dialog } from "radix-ui";
-import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
-import { cardHoverTransition, cardItemVariants } from "@/shared/ui/profile-card";
+import { ProfileCard, cardHoverTransition, cardItemVariants, profileCardLayout } from "@/shared/ui/profile-card";
 import { QueryContentBoundary } from "@/shared/ui/query-content-boundary";
 import { tokscaleDetailsQuery, type TokscaleDetails } from "../api/details";
 import { tokscaleUsageQuery } from "../api/usage";
@@ -47,30 +46,25 @@ export function TokscaleCard({ order }: TokscaleCardProps) {
         <motion.button
           type="button"
           aria-label="LLM Usage"
-          className="col-span-2 block h-full w-full aspect-square rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:col-span-4"
+          className={profileCardLayout.compact}
           initial="hidden"
           animate="show"
           variants={cardItemVariants}
           custom={order}
           whileHover={{ y: -2, transition: cardHoverTransition }}
         >
-          <Card className="h-full transition-shadow duration-200 hover:shadow-md">
-            <CardHeader>
-              <CardTitle>LLM Usage</CardTitle>
-            </CardHeader>
-            <CardContent className="mt-auto flex flex-col gap-1.5 sm:gap-2.5">
-              <div className="flex min-w-0 items-baseline gap-1.5">
-                <span
-                  className="truncate text-lg leading-tight font-semibold tracking-tight tabular-nums sm:text-2xl"
-                  title={totalTokens === null ? undefined : `누적 토큰 ${totalTokens.toLocaleString()}`}
-                >
-                  {totalText}
-                </span>
-                {totalTokens !== null && <span className="shrink-0 text-xs text-muted-foreground">토큰</span>}
-              </div>
-              {recentDays.length > 0 && <TokscaleHeatmapPreview days={recentDays} />}
-            </CardContent>
-          </Card>
+          <ProfileCard title="LLM Usage" contentClassName="flex flex-col gap-1.5 sm:gap-2.5">
+            <div className="flex min-w-0 items-baseline gap-1.5">
+              <span
+                className="truncate text-lg leading-tight font-semibold tracking-tight tabular-nums sm:text-2xl"
+                title={totalTokens === null ? undefined : `누적 토큰 ${totalTokens.toLocaleString()}`}
+              >
+                {totalText}
+              </span>
+              {totalTokens !== null && <span className="shrink-0 text-xs text-muted-foreground">토큰</span>}
+            </div>
+            {recentDays.length > 0 && <TokscaleHeatmapPreview days={recentDays} />}
+          </ProfileCard>
         </motion.button>
       </Dialog.Trigger>
 
@@ -80,7 +74,7 @@ export function TokscaleCard({ order }: TokscaleCardProps) {
           aria-describedby={undefined}
           className="fixed top-1/2 left-1/2 z-50 flex max-h-[85dvh] w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl bg-card shadow-2xl"
         >
-          <header className="relative shrink-0 px-6 pt-6 pb-4 sm:px-8 sm:pt-8">
+          <header className="relative shrink-0 px-4 pt-5 pb-4 sm:px-8 sm:pt-8">
             <Dialog.Title className="pr-8 text-2xl font-bold tracking-tight text-foreground">
               LLM 사용량
             </Dialog.Title>
@@ -94,13 +88,13 @@ export function TokscaleCard({ order }: TokscaleCardProps) {
             </a>
             <Dialog.Close
               aria-label="닫기"
-              className="absolute top-3 right-3 cursor-pointer rounded-full p-2 text-foreground hover:bg-muted"
+              className="absolute top-2 right-2 grid size-10 cursor-pointer place-items-center rounded-full text-foreground hover:bg-muted sm:top-3 sm:right-3 sm:size-8"
             >
               <X className="size-4" aria-hidden="true" />
             </Dialog.Close>
           </header>
 
-          <div className="min-h-0 overflow-y-auto overscroll-contain px-6 pb-6 sm:px-8 sm:pb-8">
+          <div className="min-h-0 overflow-y-auto overscroll-contain px-4 pb-4 sm:px-8 sm:pb-8">
             <TokscaleUsageDetails />
           </div>
         </Dialog.Content>

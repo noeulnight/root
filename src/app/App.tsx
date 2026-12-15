@@ -26,7 +26,7 @@ function App() {
   const location = useLocation();
 
   return (
-    <div className="max-w-2xl mx-auto p-10">
+    <div className="mx-auto max-w-2xl px-4 py-6 sm:p-10">
       <ProfileHeader />
       <ProfileTabs />
       <AnimatePresence mode="wait" initial={false}>

@@ -38,7 +38,7 @@ export function TokscaleHeatmapPreview({ days }: { days: TokscaleHeatmapDay[] })
       role="img"
       aria-label="최근 30일 토큰 사용량 히트맵"
       viewBox={`0 0 ${columns * step - gap} ${rows * step - gap}`}
-      className="block h-auto w-full"
+      className="block h-auto w-full max-sm:max-w-44"
     >
       <title>최근 30일 토큰 사용량</title>
       {days.map(({ key, intensity }, index) => {

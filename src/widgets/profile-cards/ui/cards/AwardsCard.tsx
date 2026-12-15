@@ -1,6 +1,5 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { awards } from "@/entities/award";
-import { InteractiveCardLink } from "@/shared/ui/profile-card";
+import { InteractiveCardLink, ProfileCard, profileCardLayout } from "@/shared/ui/profile-card";
 
 type AwardsCardProps = {
   order: number;
@@ -13,23 +12,18 @@ export function AwardsCard({ order }: AwardsCardProps) {
     <InteractiveCardLink
       mode="internal"
       to="/awards"
-      className="col-span-2 block h-full w-full aspect-square rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:col-span-4"
+      className={profileCardLayout.compact}
       ariaLabel="Awards"
       order={order}
     >
-      <Card className="h-full transition-shadow duration-200 hover:shadow-md">
-        <CardHeader>
-          <CardTitle>Awards</CardTitle>
-        </CardHeader>
-        <CardContent className="mt-auto">
-          <p className="text-xs font-medium tracking-wide text-muted-foreground">
-            {awards.length}개 수상
-          </p>
-          <p className="line-clamp-2 text-base font-semibold tracking-tight text-foreground sm:text-lg">
-            {featuredAward?.title}
-          </p>
-        </CardContent>
-      </Card>
+      <ProfileCard title="Awards">
+        <p className="text-[13px]/[1.35] font-medium tracking-wide text-muted-foreground">
+          {awards.length}개 수상
+        </p>
+        <p className="line-clamp-2 text-[13px]/[1.35] font-semibold tracking-tight text-foreground">
+          {featuredAward?.title}
+        </p>
+      </ProfileCard>
     </InteractiveCardLink>
   );
 }

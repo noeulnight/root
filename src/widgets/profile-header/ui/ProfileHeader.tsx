@@ -33,7 +33,7 @@ const socialLinks = [
 export function ProfileHeader() {
   return (
     <motion.header
-      className="mb-5 border-b border-border pb-5"
+      className="mb-4 border-b border-border pb-4 sm:mb-5 sm:pb-5"
       variants={headerVariants}
       initial="hidden"
       animate="show"
@@ -45,7 +45,7 @@ export function ProfileHeader() {
         Limtaehyun
       </motion.p>
       <motion.p
-        className="mt-2 text-base font-medium tracking-wide text-foreground/80"
+        className="mt-2 text-sm font-medium tracking-wide text-foreground/80 sm:text-base"
         variants={lineVariants}
       >
         DevOps Engineer | Backend Developer
@@ -58,17 +58,16 @@ export function ProfileHeader() {
       </motion.p>
       <motion.div className="mt-3 flex flex-wrap gap-2" variants={lineVariants}>
         {socialLinks.map((link) => (
-          <div className="flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-foreground transition-colors hover:bg-muted" key={link.label}>
-            <link.icon className="size-3" />
-            <a
-              key={link.label}
-              href={link.href}
-              target="_blank"
-              rel="noreferrer noopener"
-            >
-              {link.label}
-            </a>
-          </div>
+          <a
+            key={link.label}
+            href={link.href}
+            target="_blank"
+            rel="noreferrer noopener"
+            className="flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-foreground transition-colors hover:bg-muted"
+          >
+            <link.icon className="size-3" aria-hidden="true" />
+            {link.label}
+          </a>
         ))}
       </motion.div>
     </motion.header>

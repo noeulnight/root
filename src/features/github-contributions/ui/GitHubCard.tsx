@@ -4,14 +4,13 @@ import { autoUpdate, computePosition, flip, hide, offset, shift } from "@floatin
 import { format, parseISO } from "date-fns";
 import { AnimatePresence, motion } from "motion/react";
 import { ExternalLink, X } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { useQuery } from "@tanstack/react-query";
 import {
   githubContributionsQuery,
   type GitHubContributionDay,
 } from "../api/contributions";
 import { cn } from "@/shared/lib/utils";
-import { cardHoverTransition, cardItemVariants } from "@/shared/ui/profile-card";
+import { ProfileCard, cardHoverTransition, cardItemVariants, profileCardLayout } from "@/shared/ui/profile-card";
 
 type GitHubCardProps = {
   order: number;
@@ -270,30 +269,26 @@ export function GitHubCard({ order }: GitHubCardProps) {
         aria-label="Open GitHub contributions"
         aria-haspopup="dialog"
         aria-expanded={isModalOpen}
-        className="col-span-2 block w-full h-full aspect-square rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:col-span-4"
+        className={profileCardLayout.compact}
         initial="hidden"
         animate="show"
         variants={cardItemVariants}
         custom={order}
         whileHover={{ y: -2, transition: cardHoverTransition }}
       >
-        <Card className="h-full transition-shadow duration-200 hover:shadow-md">
-          <CardHeader>
-            <CardTitle>GitHub</CardTitle>
-          </CardHeader>
-          <CardContent className="mt-auto">
-            <ContributionGrid
-              days={days}
-              weeks={CARD_WEEKS}
-              isLoading={isLoading}
-            />
-            <p className="mt-3 text-xs font-medium tracking-wide text-muted-foreground">
-              {total !== null
-                ? `${total.toLocaleString()} contributions`
-                : "@noeulnight"}
-            </p>
-          </CardContent>
-        </Card>
+        <ProfileCard title="GitHub">
+          <ContributionGrid
+            days={days}
+            weeks={CARD_WEEKS}
+            isLoading={isLoading}
+            className="max-sm:max-w-40"
+          />
+          <span className="mt-2 block truncate text-[11px] font-medium tracking-wide text-muted-foreground sm:mt-3 sm:text-[13px] sm:leading-[1.35]">
+            {total !== null
+              ? `${total.toLocaleString()} contributions`
+              : "@noeulnight"}
+          </span>
+        </ProfileCard>
       </motion.button>
 
       <AnimatePresence>
@@ -316,7 +311,7 @@ export function GitHubCard({ order }: GitHubCardProps) {
               transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
               onClick={(event) => event.stopPropagation()}
             >
-              <header className="relative shrink-0 px-6 pt-6 pb-4 sm:px-8 sm:pt-8">
+              <header className="relative shrink-0 px-4 pt-5 pb-4 sm:px-8 sm:pt-8">
                 <h2 className="pr-8 text-2xl font-bold tracking-tight text-foreground">
                   GitHub
                 </h2>
@@ -331,7 +326,7 @@ export function GitHubCard({ order }: GitHubCardProps) {
                   type="button"
                   aria-label="Close modal"
                   onClick={() => setIsModalOpen(false)}
-                  className="absolute top-3 right-3 rounded-full bg-card/95 p-2 text-foreground transition-colors hover:bg-muted"
+                  className="absolute top-2 right-2 grid size-10 place-items-center rounded-full bg-card/95 text-foreground transition-colors hover:bg-muted sm:top-3 sm:right-3 sm:size-8"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -339,7 +334,7 @@ export function GitHubCard({ order }: GitHubCardProps) {
 
               <div
                 data-contribution-body
-                className="grid min-h-0 grid-cols-1 gap-4 overflow-y-auto overscroll-contain px-6 pb-6 sm:px-8 sm:pb-8"
+                className="grid min-h-0 grid-cols-1 gap-4 overflow-y-auto overscroll-contain px-4 pb-4 sm:px-8 sm:pb-8"
               >
                 <section className="rounded-xl bg-muted/30 p-4">
                   <div className="overflow-x-auto">

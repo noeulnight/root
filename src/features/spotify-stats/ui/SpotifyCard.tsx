@@ -3,10 +3,9 @@ import { useQuery } from "@tanstack/react-query";
 import { endOfDay, startOfDay, subDays } from "date-fns";
 import { AnimatePresence, motion } from "motion/react";
 import { ExternalLink, Music2, X } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
+import { ProfileCard, cardHoverTransition, cardItemVariants, profileCardLayout } from "@/shared/ui/profile-card";
 import { spotifyPlaybackQuery, type SpotifyCurrentlyPlaying } from "../api/currently-playing";
 import { spotifyTopSongsQuery, type SpotifyTopSong } from "../api/top-songs";
-import { cardHoverTransition, cardItemVariants } from "@/shared/ui/profile-card";
 
 const SpotifyPlaybackBackdrop = lazy(() => import("./SpotifyPlaybackBackdrop"));
 
@@ -76,14 +75,17 @@ export function SpotifyCard({ order }: SpotifyCardProps) {
         aria-describedby={nowPlaying ? "spotify-current-track" : undefined}
         aria-haspopup="dialog"
         aria-expanded={isModalOpen}
-        className="col-span-4 block w-full h-full rounded-xl sm:aspect-2/1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:col-span-8"
+        className={`${profileCardLayout.wide} min-h-44 sm:min-h-0`}
         initial="hidden"
         animate="show"
         variants={cardItemVariants}
         custom={order}
         whileHover={{ y: -2, transition: cardHoverTransition }}
       >
-        <Card className="relative isolate h-full py-4 transition-shadow duration-200 hover:shadow-md sm:pt-6">
+        <ProfileCard
+          title={nowPlaying ? "Now Playing" : "Daily Music Pick"}
+          contentClassName="flex min-h-0 flex-1 flex-col"
+        >
           {cover && (
             <>
               <Suspense fallback={null}>
@@ -96,43 +98,38 @@ export function SpotifyCard({ order }: SpotifyCardProps) {
               />
             </>
           )}
-          <CardHeader>
-            <CardTitle>{nowPlaying ? "Now Playing" : "Daily Music Pick"}</CardTitle>
-          </CardHeader>
-          <CardContent className="flex min-h-0 flex-1 flex-col">
-            {nowPlaying ? (
-              <div
-                id="spotify-current-track"
-                className={`flex min-h-32 min-w-0 flex-1 flex-col justify-end pb-2 sm:min-h-0 ${cover ? "max-w-[52%] forced-colors:max-w-none" : ""}`}
-              >
-                <p className="truncate text-sm leading-tight font-semibold" title={nowPlaying.track.name}>
-                  {nowPlaying.track.name}
-                </p>
-                <p className="mt-1 truncate text-xs text-muted-foreground">
-                  {nowPlaying.artists.map((artist) => artist.name).join(", ")}
-                </p>
-                {nowPlaying.track.durationMs > 0 && (
-                  <NowPlayingProgress playback={nowPlaying} />
-                )}
-              </div>
-            ) : todaySongs.length > 0 ? (
-              <ol className="grid flex-1 content-end gap-2 sm:gap-1">
-                {todaySongs.map((song, index) => (
-                  <TodaySongRow
-                    key={song._id ?? `${song.track?.name}-${index}`}
-                    song={song}
-                  />
-                ))}
-              </ol>
-            ) : (
-              <div className="flex flex-1 items-end">
-                <p className="text-sm text-muted-foreground">
-                  {isTodayLoading ? "불러오는 중..." : "오늘은 아직 들은 곡이 없어요"}
-                </p>
-              </div>
-            )}
-          </CardContent>
-        </Card>
+          {nowPlaying ? (
+            <div
+              id="spotify-current-track"
+              className={`flex min-w-0 flex-1 flex-col justify-end ${cover ? "max-w-[52%] forced-colors:max-w-none" : ""}`}
+            >
+              <p className="truncate text-sm leading-tight font-semibold" title={nowPlaying.track.name}>
+                {nowPlaying.track.name}
+              </p>
+              <p className="mt-1 truncate text-xs text-muted-foreground">
+                {nowPlaying.artists.map((artist) => artist.name).join(", ")}
+              </p>
+              {nowPlaying.track.durationMs > 0 && (
+                <NowPlayingProgress playback={nowPlaying} />
+              )}
+            </div>
+          ) : todaySongs.length > 0 ? (
+            <ol className="grid flex-1 content-end gap-1.5 sm:gap-1">
+              {todaySongs.map((song, index) => (
+                <TodaySongRow
+                  key={song._id ?? `${song.track?.name}-${index}`}
+                  song={song}
+                />
+              ))}
+            </ol>
+          ) : (
+            <div className="flex flex-1 items-end">
+              <p className="text-sm text-muted-foreground">
+                {isTodayLoading ? "불러오는 중..." : "오늘은 아직 들은 곡이 없어요"}
+              </p>
+            </div>
+          )}
+        </ProfileCard>
       </motion.button>
 
       <SpotifyStatsModal
@@ -172,20 +169,20 @@ function TodaySongRow({ song }: { song: SpotifyTopSong }) {
   const cover = song.album?.images?.[1]?.url ?? song.album?.images?.[0]?.url;
 
   return (
-    <li className="flex min-w-0 items-center gap-3">
+    <li className="flex min-w-0 items-center gap-2.5 sm:gap-3">
       {cover ? (
         <img
           src={cover}
           alt=""
-          className="size-10 shrink-0 rounded-md object-cover sm:size-8"
+          className="size-8 shrink-0 rounded-md object-cover"
         />
       ) : (
-        <div className="flex size-10 shrink-0 items-center justify-center rounded-md bg-muted sm:size-8">
+        <div className="flex size-8 shrink-0 items-center justify-center rounded-md bg-muted">
           <Music2 className="h-4 w-4 text-muted-foreground" />
         </div>
       )}
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-semibold text-foreground sm:leading-4">
+        <p className="truncate text-sm/4 font-semibold text-foreground">
           {song.track?.name ?? "Unknown track"}
         </p>
         <p className="truncate text-xs text-muted-foreground">
@@ -236,7 +233,7 @@ function SpotifyStatsModal({
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
             onClick={(event) => event.stopPropagation()}
           >
-            <header className="relative shrink-0 px-8 pt-8 pb-3">
+            <header className="relative shrink-0 px-4 pt-5 pb-3 sm:px-8 sm:pt-8">
               <h2 className="line-clamp-2 pr-8 text-2xl font-bold tracking-tight text-foreground">
                 주간 음악 통계
               </h2>
@@ -244,14 +241,14 @@ function SpotifyStatsModal({
                 type="button"
                 aria-label="Close modal"
                 onClick={onClose}
-                className="absolute top-3 right-3 rounded-full bg-card/95 p-2 text-foreground transition-colors hover:bg-muted"
+                className="absolute top-2 right-2 grid size-10 place-items-center rounded-full bg-card/95 text-foreground transition-colors hover:bg-muted sm:top-3 sm:right-3 sm:size-8"
               >
                 <X className="h-4 w-4" />
               </button>
             </header>
 
-            <div className="min-h-0 overflow-y-auto overscroll-contain px-8 pb-8">
-              <div className="grid gap-2">
+            <div className="min-h-0 overflow-y-auto overscroll-contain px-4 pb-4 sm:px-8 sm:pb-8">
+              <div className="grid grid-cols-1 gap-2">
                 {isLoading ? (
                   <p className="text-sm text-muted-foreground">
                     불러오는 중...
@@ -318,7 +315,7 @@ function SpotifyStatsModal({
                           <ExternalLink className="h-3 w-3" />
                         </a>
                       </div>
-                      <div className="grid gap-2">
+                      <div className="grid grid-cols-1 gap-2">
                         {songs.slice(0, 6).map((song, index) => (
                           <TrackRow
                             key={song._id ?? song.track?.id ?? index}
@@ -341,11 +338,11 @@ function SpotifyStatsModal({
 
 function StatTile({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl bg-muted/30 p-3">
+    <div className="min-w-0 rounded-xl bg-muted/30 p-2 sm:p-3">
       <p className="text-[10px] font-semibold uppercase text-muted-foreground">
         {label}
       </p>
-      <p className="mt-1 whitespace-nowrap text-base font-bold tracking-tight text-foreground sm:text-lg">
+      <p className="mt-1 text-sm font-bold tracking-tight text-foreground sm:text-lg">
         {value}
       </p>
     </div>
@@ -356,18 +353,18 @@ function TrackRow({ song, rank }: { song: SpotifyTopSong; rank: number }) {
   const imageUrl = song.album?.images?.[2]?.url ?? song.album?.images?.[0]?.url;
 
   return (
-    <div className="flex items-center gap-3 rounded-xl bg-muted/20 p-2">
-      <span className="w-5 text-center text-xs font-semibold text-muted-foreground">
+    <div className="flex min-w-0 items-center gap-2 rounded-xl bg-muted/20 p-2 sm:gap-3">
+      <span className="w-4 shrink-0 text-center text-xs font-semibold text-muted-foreground sm:w-5">
         {rank}
       </span>
       {imageUrl ? (
         <img
           src={imageUrl}
           alt={`${song.album?.name ?? song.track?.name ?? "Spotify"} cover`}
-          className="h-11 w-11 rounded-lg object-cover"
+          className="size-9 shrink-0 rounded-lg object-cover sm:size-11"
         />
       ) : (
-        <div className="grid h-11 w-11 place-items-center rounded-lg bg-muted">
+        <div className="grid size-9 shrink-0 place-items-center rounded-lg bg-muted sm:size-11">
           <Music2 className="h-4 w-4 text-muted-foreground" />
         </div>
       )}
@@ -379,7 +376,7 @@ function TrackRow({ song, rank }: { song: SpotifyTopSong; rank: number }) {
           {song.artist?.name ?? song.album?.name ?? "Unknown artist"}
         </p>
       </div>
-      <p className="text-xs font-semibold text-muted-foreground">
+      <p className="shrink-0 text-xs font-semibold text-muted-foreground">
         {(song.count ?? 0).toLocaleString()}회
       </p>
     </div>

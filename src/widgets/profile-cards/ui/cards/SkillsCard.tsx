@@ -1,6 +1,5 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { skillCategories } from "@/entities/skill";
-import { InteractiveCardLink } from "@/shared/ui/profile-card";
+import { InteractiveCardLink, ProfileCard, profileCardLayout } from "@/shared/ui/profile-card";
 
 type SkillsCardProps = {
   order: number;
@@ -63,20 +62,15 @@ export function SkillsCard({ order }: SkillsCardProps) {
     <InteractiveCardLink
       mode="internal"
       to="/skills"
-      className="group/skills col-span-2 block h-full w-full aspect-square rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:col-span-4"
+      className={`${profileCardLayout.compact} group/skills`}
       ariaLabel="Skills"
       order={order}
     >
-      <Card className="h-full transition-shadow duration-200 hover:shadow-md max-[360px]:gap-1 max-[360px]:py-2.5!">
-        <CardHeader>
-          <CardTitle>Skills</CardTitle>
-        </CardHeader>
-        <CardContent className="mt-auto grid min-w-0 gap-1.5 max-[360px]:gap-1 sm:gap-2">
-          <SkillMarquee skills={infrastructureSkills.slice(0, skillsPerRow)} />
-          <SkillMarquee skills={applicationSkills.slice(0, skillsPerRow)} reverse />
-          <SkillMarquee skills={remainingSkills} />
-        </CardContent>
-      </Card>
+      <ProfileCard title="Skills" contentClassName="grid gap-1.5 max-[360px]:gap-1 sm:gap-2">
+        <SkillMarquee skills={infrastructureSkills.slice(0, skillsPerRow)} />
+        <SkillMarquee skills={applicationSkills.slice(0, skillsPerRow)} reverse />
+        <SkillMarquee skills={remainingSkills} />
+      </ProfileCard>
     </InteractiveCardLink>
   );
 }

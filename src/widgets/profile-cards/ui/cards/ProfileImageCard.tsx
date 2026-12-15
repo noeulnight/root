@@ -1,8 +1,7 @@
-import { Card } from "@/shared/ui/card";
 import { X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import React, { useEffect, useState } from "react";
-import { cardHoverTransition, cardItemVariants } from "@/shared/ui/profile-card";
+import { ProfileCard, cardHoverTransition, cardItemVariants, profileCardLayout } from "@/shared/ui/profile-card";
 import profileImage from "../../assets/profile.webp";
 
 type ProfileImageCardProps = {
@@ -31,11 +30,11 @@ function ProfileInfoSection({ title, items }: ProfileInfoSectionProps) {
   return (
     <div>
       <p className="text-xs font-semibold text-muted-foreground">{title}</p>
-      <ul className="mt-2 space-y-1 list-disc list-inside">
+      <ul className="mt-2 list-disc space-y-1 pl-4 sm:list-inside sm:pl-0">
         {items.map((item, index) => (
           <li
             key={`${title}-${getProfileInfoItemKey(item, index)}`}
-            className="text-sm font-medium text-foreground"
+            className="text-sm font-medium text-foreground max-sm:break-keep"
           >
             {item}
           </li>
@@ -89,14 +88,14 @@ export function ProfileImageCard({ order }: ProfileImageCardProps) {
         aria-label="Open profile image"
         aria-haspopup="dialog"
         aria-expanded={isModalOpen}
-        className="group col-span-2 block h-full w-full aspect-square rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:col-span-4"
+        className={`${profileCardLayout.compact} group`}
         initial="hidden"
         animate="show"
         variants={cardItemVariants}
         custom={order}
         whileHover={{ y: -2, transition: cardHoverTransition }}
       >
-        <Card className="h-full gap-0 overflow-hidden py-0 transition-shadow duration-200 hover:shadow-md">
+        <ProfileCard>
           <div className="relative h-full w-full overflow-hidden">
             <img
               src={profileImage}
@@ -113,7 +112,7 @@ export function ProfileImageCard({ order }: ProfileImageCardProps) {
               </p>
             </div>
           </div>
-        </Card>
+        </ProfileCard>
       </motion.button>
 
       <AnimatePresence>
@@ -140,21 +139,21 @@ export function ProfileImageCard({ order }: ProfileImageCardProps) {
                 type="button"
                 aria-label="Close modal"
                 onClick={() => setIsModalOpen(false)}
-                className="absolute top-3 right-3 z-10 rounded-full bg-card/95 p-2 text-foreground transition-colors hover:bg-muted"
+                className="absolute top-2 right-2 z-10 grid size-10 place-items-center rounded-full bg-card/95 text-foreground transition-colors hover:bg-muted sm:top-3 sm:right-3 sm:size-8"
               >
                 <X className="h-4 w-4" />
               </button>
-              <div className="grid max-h-[85vh] overflow-y-auto p-8">
-                <div className="flex items-center gap-4 mb-5 border-b border-border pb-5">
+              <div className="grid max-h-[85dvh] overflow-y-auto overscroll-contain p-5 sm:p-8">
+                <div className="mb-5 flex items-center gap-3 border-b border-border pr-8 pb-5 sm:gap-4 sm:pr-0">
                   <img
                     src={profileImage}
                     alt="Limtaehyun profile"
                     width={768}
                     height={768}
-                    className="h-24 w-24 object-contain rounded-lg"
+                    className="size-16 shrink-0 rounded-lg object-contain sm:size-24"
                   />
-                  <div>
-                    <p className="text-2xl font-bold tracking-tight text-foreground">
+                  <div className="min-w-0">
+                    <p className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
                       임태현, Limtaehyun
                     </p>
                     <p className="mt-2 text-sm font-medium text-foreground/80">
